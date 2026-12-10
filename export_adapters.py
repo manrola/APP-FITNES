@@ -4,21 +4,23 @@ import csv
 from datetime import datetime
 import re
 
-MONTHS = 'jan feb mar apr may jun jul aug sep oct nov dec'.split()
+MONTHS = {name: index for names in ('jan feb mar apr may jun jul aug sep oct nov dec',
+                                    'ene feb mar abr may jun jul ago sept oct nov dic')
+          for index, name in enumerate(names.split(), 1)}
 
 
 def session_time(raw):
     raw = raw.strip()
-    match = re.fullmatch(r'([0-9]{1,2}) ([A-Za-z]{3}) ([0-9]{4}), ([0-9]{2}):([0-9]{2})', raw)
+    match = re.fullmatch(r'([0-9]{1,2}) ([A-Za-z]{3,4})\.? ([0-9]{4}), ([0-9]{2}):([0-9]{2})', raw)
     if match:
         day, month, year, hour, minute = match.groups()
         if month.lower() not in MONTHS:
-            raise ValueError('unsupported month; use an English Hevy export')
-        return datetime(int(year), MONTHS.index(month.lower()) + 1, int(day), int(hour), int(minute))
+            raise ValueError('unsupported month; use a Spanish or English Hevy export')
+        return datetime(int(year), MONTHS[month.lower()], int(day), int(hour), int(minute))
     try:
         return datetime.fromisoformat(raw[:-1] + '+00:00' if raw.endswith('Z') else raw)
     except ValueError as exc:
-        raise ValueError('unsupported session time; use ISO or an English Hevy export') from exc
+        raise ValueError('unsupported session time; use ISO or a Spanish or English Hevy export') from exc
 
 
 def import_sets(path, origin, weight_unit, normalize):

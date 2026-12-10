@@ -59,12 +59,14 @@ class CliTest(unittest.TestCase):
             p = Path(d) / 'hevy.csv'
             p.write_text('title,start_time,exercise_title,set_index,weight_lbs,reps\n'
                          'A,"6 Sep 2026, 18:00",Remo,0,100,8\n'
-                         'B,2026-09-06 20:00:00,Remo,0,,8\n', encoding='utf-8')
+                         'B,2026-09-06 20:00:00,Remo,0,,8\n'
+                         'C,"10 dic 2026, 17:49",Remo,0,44,5\n', encoding='utf-8')
             r = cli('import', p, '--source', 'hevy')
         self.assertEqual(r.returncode, 0, r.stderr)
         sets = json.loads(r.stdout)['sets']
         self.assertEqual([(x['date'], x['set'], x['weight_kg'], x['session_title']) for x in sets],
-                         [('2026-09-06', 1, '45.359237', 'A'), ('2026-09-06', 1, '0', 'B')])
+                         [('2026-09-06', 1, '45.359237', 'A'), ('2026-09-06', 1, '0', 'B'),
+                          ('2026-12-10', 1, '19.95806428', 'C')])
 
     def test_import_strong_requires_explicit_units_when_absent(self):
         with tempfile.TemporaryDirectory() as d:
