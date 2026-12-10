@@ -53,3 +53,30 @@ class CliTest(unittest.TestCase):
         self.assertEqual(r.returncode, 2)
         self.assertEqual(r.stdout, '')
         self.assertIn('CSV line 3', r.stderr)
+
+    def test_import_hevy_keeps_same_day_sessions_separate(self):
+        with tempfile.TemporaryDirectory() as d:
+            p = Path(d) / 'hevy.csv'
+            p.write_text('title,start_time,exercise_title,set_index,weight_lbs,reps\n'
+                         'A,"6 Sep 2026, 18:00",Remo,0,100,8\n'
+                         'B,2026-09-06 20:00:00,Remo,0,,8\n', encoding='utf-8')
+            r = cli('import', p, '--source', 'hevy')
+        self.assertEqual(r.returncode, 0, r.stderr)
+        sets = json.loads(r.stdout)['sets']
+        self.assertEqual([(x['date'], x['set'], x['weight_kg'], x['session_title']) for x in sets],
+                         [('2026-09-06', 1, '45.359237', 'A'), ('2026-09-06', 1, '0', 'B')])
+
+    def test_import_strong_requires_explicit_units_when_absent(self):
+        with tempfile.TemporaryDirectory() as d:
+            p = Path(d) / 'strong.csv'
+            p.write_text('Date,Workout Name,Exercise Name,Set Order,Weight,Reps,Seconds\n'
+                         '2026-02-01 09:00:00,A,Remo,1,100,8,\n'
+                         '2026-02-01 09:00:00,A,Plancha,1,,,30\n', encoding='utf-8')
+            rejected = cli('import', p, '--source', 'strong')
+            r = cli('import', p, '--source', 'strong', '--weight-unit', 'lb')
+        self.assertEqual(rejected.returncode, 2)
+        self.assertIn('--weight-unit', rejected.stderr)
+        self.assertEqual(r.returncode, 0, r.stderr)
+        data = json.loads(r.stdout)
+        self.assertEqual(data['sets'][0]['weight_kg'], '45.359237')
+        self.assertEqual(data['skipped_non_rep_rows'], 1)

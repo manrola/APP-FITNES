@@ -1,0 +1,3 @@
+title,start_time,end_time,description,exercise_title,superset_id,exercise_notes,set_index,set_type,weight_kg,reps,distance_km,duration_seconds,rpe
+Morning,"6 Sep 2026, 07:30","6 Sep 2026, 08:00",,Row,,,0,normal,35.5,8,,,7
+Evening,"6 Sep 2026, 18:00","6 Sep 2026, 18:40",,Row,,,0,normal,40,6,,,8

@@ -18,6 +18,17 @@ La primera orden valida el CSV y cuenta sus series. La segunda conserva la unida
 - Output: a JSON object with `schema_version: 1` and an ordered `sets` array. The original `weight` and normalized `weight_kg` are decimal strings, so consumers can preserve decimal precision. A pound is exactly `0.45359237` kilograms.
 - Invalid input returns exit code 2 and a diagnostic on stderr, without partial JSON. To preserve an existing export, validate first or redirect conversion to a new file, since shell redirection can truncate its target before execution.
 
+## Importar exportaciones de Hevy y Strong
+
+```sh
+python app_fitnes.py import examples/hevy.csv --source hevy
+python app_fitnes.py import examples/strong.csv --source strong --weight-unit lb
+```
+
+En Hevy, exporta desde Perfil → Ajustes → Exportar e importar datos. Se aceptan las columnas `weight_kg` y `weight_lbs`, con fecha ISO o de exportación en inglés. En Strong, exporta desde Ajustes → Export Data. Si no está la columna `Weight Unit`, indica la unidad que usabas en la aplicación (`kg` o `lb`); nunca se adivina. Los ejemplos son ficticios y reproducen las columnas descritas en las [referencias de compatibilidad de Kinoku](https://kinoku.app/import-format) y [openGym](https://github.com/DuarteSantos8/openGym/blob/HEAD/docs/DATA_IMPORTS.md); no implican afiliación ni integración oficial.
+
+La importación conserva el nombre y la hora de la sesión cuando vienen en el CSV; una fecha ISO sin hora se representa a medianoche sin zona horaria. Incluye series con repeticiones positivas; el JSON indica cuántas filas sin repeticiones se omitieron. No conserva notas, distancia, duración, RPE ni tipos de serie. Las cargas en blanco de series con repeticiones se representan como cero carga externa. Esta versión rechaza cargas negativas (por ejemplo, asistencia) y series con la misma sesión, ejercicio y número de serie; no modifica el CSV original.
+
 ## Tests and contributions
 
 ```sh
