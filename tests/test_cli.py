@@ -82,3 +82,17 @@ class CliTest(unittest.TestCase):
         data = json.loads(r.stdout)
         self.assertEqual(data['sets'][0]['weight_kg'], '45.359237')
         self.assertEqual(data['skipped_non_rep_rows'], 1)
+
+    def test_import_current_strong_android_reads_weight_from_header(self):
+        with tempfile.TemporaryDirectory() as d:
+            p = Path(d) / 'strong.csv'
+            p.write_text('Date,Timezone,Workout,Workout Duration (s),Group,Exercise,Set,Weight (kg),Reps,'
+                         'RPE,Distance (m),Duration (s),Rest Timer (s),Workout Notes,Exercise Notes\n'
+                         '2026-03-02 07:05:00,Europe/Madrid (+01:00),Test,210,,Row,1,12,8,,,,120,,\n',
+                         encoding='utf-8')
+            r = cli('import', p, '--source', 'strong')
+        self.assertEqual(r.returncode, 0, r.stderr)
+        entry, = json.loads(r.stdout)['sets']
+        self.assertEqual((entry['session_title'], entry['exercise'], entry['set'], entry['reps'],
+                          entry['weight_kg'], entry['session_timezone']),
+                         ('Test', 'Row', 1, 8, '12', 'Europe/Madrid (+01:00)'))
